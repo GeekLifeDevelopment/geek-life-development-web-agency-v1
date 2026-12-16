@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Build-only inquiry signing key
+netlify/functions/lib/build-key.mjs
