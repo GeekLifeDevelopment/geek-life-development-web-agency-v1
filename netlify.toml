@@ -4,3 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+[[headers]]
+  for = "/gld-inquiries-key.json"
+  [headers.values]
+    Cache-Control = "no-store"

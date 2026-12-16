@@ -1,0 +1,46 @@
+<script is:inline>
+  // This tab only. No visitor identifier, cookies or off-site requests.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const src = (params.get('utm_source') || '').trim().toLowerCase();
+    const medium = (params.get('utm_medium') || '').trim().toLowerCase();
+    let channel = '';
+    if (['facebook', 'fb'].includes(src)) {
+      channel = ['paid', 'paid_social', 'cpc', 'ppc', 'ads'].includes(medium)
+        ? 'facebook_paid'
+        : ['social', 'organic', 'organic_social'].includes(medium) ? 'facebook_organic' : 'facebook';
+    } else if (src === 'instantly' && medium === 'email') channel = 'instantly';
+    else if (medium === 'referral') channel = 'referral';
+    else if (document.referrer) {
+      try {
+        if (/(^|\.)facebook\.com$/.test(new URL(document.referrer).hostname)) channel = 'facebook';
+      } catch { /* Unavailable referrer. */ }
+    }
+    const allowed = ['facebook_paid', 'facebook_organic', 'facebook', 'referral', 'instantly'];
+    const content = /^gld-\d{4}-\d{2}-\d{2}-(text|photo|reel)$/;
+    const key = 'gld-visit-v1';
+    let state = {};
+    try { state = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch { /* Storage disabled. */ }
+    if (!allowed.includes(state.first) || !(state.until > Date.now())) state = {};
+    if (channel) {
+      const tag = params.get('utm_content') || '';
+      state = { first: state.first || channel, recent: channel,
+        content: channel.startsWith('facebook') && content.test(tag) ? tag : '',
+        until: Date.now() + 30 * 60 * 1000 };
+      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch { /* Direct landing still works. */ }
+    }
+    for (const form of document.querySelectorAll('form[name="quote"], form[name="discovery-call"]')) {
+      const fill = () => {
+        for (const name of ['first', 'recent', 'content']) {
+          const input = form.elements.namedItem('gld_' + name);
+          if (input) input.value = state.until > Date.now() ? state[name] || '' : '';
+        }
+      };
+      fill();
+      form.addEventListener('submit', fill);
+    }
+    if (/^\/contact\/thanks\/?$/.test(location.pathname)) {
+      try { sessionStorage.removeItem(key); } catch { /* No stored visit. */ }
+    }
+  })();
+</script>

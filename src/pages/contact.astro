@@ -1,4 +1,5 @@
 ---
+import InquirySource from '../components/InquirySource.astro';
 import Layout from '../components/Layout.astro';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
@@ -149,6 +150,8 @@ import { siteConfig } from '../config/site';
           </select>
         </label>
 
+        <InquirySource />
+
         <label class="grid gap-2 text-sm font-medium text-slate-800">
           Message / Details <span aria-hidden="true" class="text-[var(--color-primary)]">*</span>
           <textarea
@@ -166,7 +169,7 @@ import { siteConfig } from '../config/site';
         <div class="space-y-3">
           <Button type="submit" size="lg">Send request</Button>
           <p class="text-xs text-slate-600">
-            No spam. I’ll only use this to reply about your request.
+            I’ll use your contact information to reply about your request.
           </p>
         </div>
       </form>
